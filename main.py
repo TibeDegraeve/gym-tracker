@@ -1,4 +1,5 @@
-from gymtracker.config import get_db_path
+from gymtracker.database import create_tables
 
 if __name__ == "__main__":
-    print(get_db_path())
+    create_tables()
+    print("Database klaar.")
