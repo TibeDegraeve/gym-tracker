@@ -1,6 +1,8 @@
 import sqlite3
 
 from gymtracker.config import get_db_path
+from gymtracker.models.oefening import Oefening
+from gymtracker.models.trainingset import Trainingset
 
 
 def get_connection():
@@ -35,3 +37,48 @@ def create_tables():
         conn.commit()
     finally:
         conn.close()
+
+def voeg_oefening_toe(oefening):
+    """Slaat een nieuwe oefening op en geeft ze haar id."""
+    conn = get_connection()
+    try:
+        cursor = conn.execute(
+            "INSERT INTO oefeningen (naam, spiergroep) VALUES (?, ?)",
+            (oefening.naam, oefening.spiergroep),
+        )
+        conn.commit()
+        oefening.id = cursor.lastrowid
+    finally:
+        conn.close()
+
+
+def haal_oefeningen_op():
+    """Geeft een lijst van alle oefeningen, gesorteerd op naam."""
+    conn = get_connection()
+    try:
+        rijen = conn.execute(
+            "SELECT id, naam, spiergroep FROM oefeningen ORDER BY naam"
+        ).fetchall()
+    finally:
+        conn.close()
+
+    oefeningen = []
+    for rij in rijen:
+        oefeningen.append(Oefening(rij["naam"], rij["spiergroep"], rij["id"]))
+    return oefeningen
+
+
+def zoek_oefening(naam):
+    """Zoekt een oefening op naam. Geeft None als ze niet bestaat."""
+    conn = get_connection()
+    try:
+        rij = conn.execute(
+            "SELECT id, naam, spiergroep FROM oefeningen WHERE naam = ?",
+            (naam,),
+        ).fetchone()
+    finally:
+        conn.close()
+
+    if rij is None:
+        return None
+    return Oefening(rij["naam"], rij["spiergroep"], rij["id"])
