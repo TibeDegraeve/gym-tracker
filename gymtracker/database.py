@@ -38,8 +38,10 @@ def create_tables():
     finally:
         conn.close()
 
+
+
 def voeg_oefening_toe(oefening):
-    """Slaat een nieuwe oefening op en geeft ze haar id."""
+    """Slaat nieuwe oefening op en geeft id."""
     conn = get_connection()
     try:
         cursor = conn.execute(
@@ -53,7 +55,7 @@ def voeg_oefening_toe(oefening):
 
 
 def haal_oefeningen_op():
-    """Geeft een lijst van alle oefeningen, gesorteerd op naam."""
+    """Geef lijst van alle oefeningen gesorteerd op naam."""
     conn = get_connection()
     try:
         rijen = conn.execute(
@@ -69,7 +71,7 @@ def haal_oefeningen_op():
 
 
 def zoek_oefening(naam):
-    """Zoekt een oefening op naam. Geeft None als ze niet bestaat."""
+    """Zoekt een oefening op naam."""
     conn = get_connection()
     try:
         rij = conn.execute(
@@ -82,3 +84,34 @@ def zoek_oefening(naam):
     if rij is None:
         return None
     return Oefening(rij["naam"], rij["spiergroep"], rij["id"])
+
+def voeg_set_toe(trainingset):
+    """Slaat een nieuwe set op en geeft ze haar id."""
+    conn = get_connection()
+    try:
+        cursor = conn.execute(
+            "INSERT INTO sets (oefening_id, datum, gewicht, reps) VALUES (?, ?, ?, ?)",
+            (trainingset.oefening_id, trainingset.datum, trainingset.gewicht, trainingset.reps),
+        )
+        conn.commit()
+        trainingset.id = cursor.lastrowid
+    finally:
+        conn.close()
+
+
+def haal_sets_op(oefening_id):
+    """Geeft alle sets van één oefening, nieuwste eerst."""
+    conn = get_connection()
+    try:
+        rijen = conn.execute(
+            "SELECT id, oefening_id, datum, gewicht, reps FROM sets "
+            "WHERE oefening_id = ? ORDER BY datum DESC, id DESC",
+            (oefening_id,),
+        ).fetchall()
+    finally:
+        conn.close()
+
+    sets = []
+    for rij in rijen:
+        sets.append(Trainingset(rij["oefening_id"], rij["datum"], rij["gewicht"], rij["reps"], rij["id"]))
+    return sets
