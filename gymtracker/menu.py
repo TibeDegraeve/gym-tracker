@@ -2,6 +2,7 @@ from datetime import date
 
 from gymtracker.database import (
     haal_oefeningen_op,
+    haal_sets_op,
     voeg_oefening_toe,
     voeg_set_toe,
     zoek_oefening,
@@ -71,6 +72,24 @@ def set_loggen():
     voeg_set_toe(trainingset)
     print(f"Opgeslagen: {oefening.naam} - {trainingset}")
     
+def toon_historiek():
+    """Toont alle sets van gekozen oefening."""
+    oefening = kies_oefening()
+    if oefening is None:
+        return
+
+    sets = haal_sets_op(oefening.id)
+    if not sets:
+        print(f"Nog geen sets voor {oefening.naam}.")
+        return
+
+    print(f"\nHistoriek van {oefening.naam}:")
+    for trainingset in sets:
+        print(
+            f"{trainingset} | volume: {trainingset.volume()} kg"
+            f" | geschat 1RM: {trainingset.geschat_1rm():.1f} kg"
+        )    
+    
 def start_menu():
     while True:
         toon_menu()
@@ -83,5 +102,7 @@ def start_menu():
             oefening_toevoegen()
         elif keuze == "2":
             set_loggen()
+        elif keuze == "3":
+            toon_historiek()
         else:
             print("Ongeldige keuze, probeer opnieuw.")
