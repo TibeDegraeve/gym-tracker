@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 
 from gymtracker.database import (
     haal_oefeningen_op,
@@ -82,9 +82,26 @@ def vraag_gewicht_en_reps():
         return None
     return gewicht, reps
 
+def vraag_datum():
+    """Vraagt datum."""
+    tekst = input("Datum (DD-MM-JJJJ, leeg = vandaag): ").strip()
+    if tekst == "":
+        return date.today().isoformat()
+
+    try:
+        datum = datetime.strptime(tekst, "%d-%m-%Y").date()
+    except ValueError:
+        print("Geef een geldige datum in, bv. 18-12-2026.")
+        return None
+
+    if datum > date.today():
+        print("De datum mag niet in de toekomst liggen.")
+        return None
+    return datum.isoformat()
+
 
 def set_loggen():
-    """Vraagt gewicht en reps en slaat de set op met de datum van vandaag."""
+    """Vraagt gewicht en reps en slaat de set op met een datum."""
     oefening = kies_oefening()
     if oefening is None:
         return
@@ -94,7 +111,11 @@ def set_loggen():
         return
     gewicht, reps = invoer
 
-    trainingset = Trainingset(oefening.id, date.today().isoformat(), gewicht, reps)
+    datum = vraag_datum()
+    if datum is None:
+        return
+
+    trainingset = Trainingset(oefening.id, datum, gewicht, reps)
     voeg_set_toe(trainingset)
     print(f"Opgeslagen: {oefening.naam} - {trainingset}")
     
