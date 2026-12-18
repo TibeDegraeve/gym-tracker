@@ -65,13 +65,3 @@ Elke set hoort bij één oefening via `oefening_id`.
 
 Optie 6 in het menu maakt `data/rapport.csv`, dat je met Excel kunt openen.
 
-## Structuur
-
-| Bestand | Laag |
-|---|---|
-| `main.py` | Start de applicatie |
-| `gymtracker/menu.py` | UI Layer |
-| `gymtracker/rapport.py` | Service Layer |
-| `gymtracker/database.py` | Data Access Layer |
-| `gymtracker/models/` | Domain Layer |
-| `gymtracker/config.py` | Leest de settings file |
