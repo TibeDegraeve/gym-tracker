@@ -11,6 +11,7 @@ from gymtracker.database import (
 )
 from gymtracker.models.oefening import Oefening
 from gymtracker.models.trainingset import Trainingset
+from gymtracker.rapport import RAPPORT_BESTAND, maak_rapport
 
 def toon_menu():
     print("\n=== GYM TRACKER ===")
@@ -19,6 +20,7 @@ def toon_menu():
     print("3. Historiek bekijken")
     print("4. Set aanpassen")
     print("5. Set verwijderen")
+    print("6. CSV-rapport maken")
     print("0. Stoppen")
 
 def oefening_toevoegen():
@@ -152,6 +154,15 @@ def set_verwijderen():
 
     verwijder_set(trainingset.id)
     print("Set verwijderd.")
+
+def rapport_maken():
+    """Maakt CSV-rapport."""
+    try:
+        aantal = maak_rapport()
+    except PermissionError:
+        print("Het rapport staat nog open in Excel. Sluit het en probeer opnieuw.")
+        return
+    print(f"Rapport met {aantal} sets opgeslagen in {RAPPORT_BESTAND}")
     
 def start_menu():
     while True:
@@ -171,5 +182,7 @@ def start_menu():
             set_aanpassen()
         elif keuze == "5":
             set_verwijderen()
+        elif keuze == "6":
+            rapport_maken()
         else:
             print("Ongeldige keuze, probeer opnieuw.")
