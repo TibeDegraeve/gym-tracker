@@ -5,6 +5,7 @@ from gymtracker.database import (
     haal_sets_op,
     voeg_oefening_toe,
     voeg_set_toe,
+    wijzig_set,
     zoek_oefening,
 )
 from gymtracker.models.oefening import Oefening
@@ -15,6 +16,7 @@ def toon_menu():
     print("1. Oefening toevoegen")
     print("2. Set loggen")
     print("3. Historiek bekijken")
+    print("4. Set aanpassen")
     print("0. Stoppen")
 
 def oefening_toevoegen():
@@ -89,6 +91,50 @@ def toon_historiek():
             f"{trainingset} | volume: {trainingset.volume()} kg"
             f" | geschat 1RM: {trainingset.geschat_1rm():.1f} kg"
         )    
+
+def kies_set():
+    """Laat gebruiker een oefening en daarna een set kiezen."""
+    oefening = kies_oefening()
+    if oefening is None:
+        return None
+
+    sets = haal_sets_op(oefening.id)
+    if not sets:
+        print(f"Nog geen sets voor {oefening.naam}.")
+        return None
+
+    for nummer, trainingset in enumerate(sets, start=1):
+        print(f"{nummer}. {trainingset}")
+
+    try:
+        keuze = int(input("Nummer van de set: "))
+    except ValueError:
+        print("Geef een getal in.")
+        return None
+
+    if keuze < 1 or keuze > len(sets):
+        print("Dat nummer bestaat niet.")
+        return None
+    return sets[keuze - 1]
+
+
+def set_aanpassen():
+    """Geeft bestaande set nieuw gewicht en aantal reps."""
+    trainingset = kies_set()
+    if trainingset is None:
+        return
+
+    try:
+        gewicht = float(input("Nieuw gewicht (kg): ").replace(",", "."))
+        reps = int(input("Nieuw aantal reps: "))
+    except ValueError:
+        print("Gewicht en reps moeten getallen zijn.")
+        return
+
+    trainingset.gewicht = gewicht
+    trainingset.reps = reps
+    wijzig_set(trainingset)
+    print(f"Aangepast: {trainingset}")
     
 def start_menu():
     while True:
@@ -104,5 +150,7 @@ def start_menu():
             set_loggen()
         elif keuze == "3":
             toon_historiek()
+        elif keuze == "4":
+            set_aanpassen()
         else:
             print("Ongeldige keuze, probeer opnieuw.")

@@ -115,3 +115,15 @@ def haal_sets_op(oefening_id):
     for rij in rijen:
         sets.append(Trainingset(rij["oefening_id"], rij["datum"], rij["gewicht"], rij["reps"], rij["id"]))
     return sets
+
+def wijzig_set(trainingset):
+    """Past het gewicht en de reps van bestaande set aan."""
+    conn = get_connection()
+    try:
+        conn.execute(
+            "UPDATE sets SET gewicht = ?, reps = ? WHERE id = ?",
+            (trainingset.gewicht, trainingset.reps, trainingset.id),
+        )
+        conn.commit()
+    finally:
+        conn.close()
