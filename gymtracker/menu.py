@@ -3,6 +3,7 @@ from datetime import date
 from gymtracker.database import (
     haal_oefeningen_op,
     haal_sets_op,
+    verwijder_set,
     voeg_oefening_toe,
     voeg_set_toe,
     wijzig_set,
@@ -17,6 +18,7 @@ def toon_menu():
     print("2. Set loggen")
     print("3. Historiek bekijken")
     print("4. Set aanpassen")
+    print("5. Set verwijderen")
     print("0. Stoppen")
 
 def oefening_toevoegen():
@@ -135,6 +137,21 @@ def set_aanpassen():
     trainingset.reps = reps
     wijzig_set(trainingset)
     print(f"Aangepast: {trainingset}")
+
+
+def set_verwijderen():
+    """Verwijdert set nadat de gebruiker dat bevestigt."""
+    trainingset = kies_set()
+    if trainingset is None:
+        return
+
+    antwoord = input(f"Set '{trainingset}' verwijderen? (j/n): ").strip().lower()
+    if antwoord != "j":
+        print("Niets verwijderd.")
+        return
+
+    verwijder_set(trainingset.id)
+    print("Set verwijderd.")
     
 def start_menu():
     while True:
@@ -152,5 +169,7 @@ def start_menu():
             toon_historiek()
         elif keuze == "4":
             set_aanpassen()
+        elif keuze == "5":
+            set_verwijderen()
         else:
             print("Ongeldige keuze, probeer opnieuw.")

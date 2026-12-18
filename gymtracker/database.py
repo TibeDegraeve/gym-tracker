@@ -127,3 +127,13 @@ def wijzig_set(trainingset):
         conn.commit()
     finally:
         conn.close()
+        
+
+def verwijder_set(set_id):
+    """Verwijdert set uit de database."""
+    conn = get_connection()
+    try:
+        conn.execute("DELETE FROM sets WHERE id = ?", (set_id,))
+        conn.commit()
+    finally:
+        conn.close()
