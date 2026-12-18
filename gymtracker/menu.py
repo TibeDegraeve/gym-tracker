@@ -1,5 +1,13 @@
-from gymtracker.database import voeg_oefening_toe, zoek_oefening
+from datetime import date
+
+from gymtracker.database import (
+    haal_oefeningen_op,
+    voeg_oefening_toe,
+    voeg_set_toe,
+    zoek_oefening,
+)
 from gymtracker.models.oefening import Oefening
+from gymtracker.models.trainingset import Trainingset
 
 def toon_menu():
     print("\n=== GYM TRACKER ===")
@@ -24,6 +32,45 @@ def oefening_toevoegen():
     voeg_oefening_toe(oefening)
     print(f"Toegevoegd: {oefening}")
     
+def kies_oefening():
+    """Laat gebruiker oefening kiezen."""
+    oefeningen = haal_oefeningen_op()
+    if not oefeningen:
+        print("Er zijn geen oefeningen. Voeg eerst een toe.")
+        return None
+
+    for nummer, oefening in enumerate(oefeningen, start=1):
+        print(f"{nummer}. {oefening}")
+
+    try:
+        keuze = int(input("Nummer van de oefening: "))
+    except ValueError:
+        print("Geef een getal in.")
+        return None
+
+    if keuze < 1 or keuze > len(oefeningen):
+        print("Dat nummer bestaat niet.")
+        return None
+    return oefeningen[keuze - 1]
+
+
+def set_loggen():
+    """Vraagt gewicht en reps en slaat de set op met de datum van vandaag."""
+    oefening = kies_oefening()
+    if oefening is None:
+        return
+
+    try:
+        gewicht = float(input("Gewicht (kg): ").replace(",", "."))
+        reps = int(input("Aantal reps: "))
+    except ValueError:
+        print("Gewicht en reps moeten getallen zijn.")
+        return
+
+    trainingset = Trainingset(oefening.id, date.today().isoformat(), gewicht, reps)
+    voeg_set_toe(trainingset)
+    print(f"Opgeslagen: {oefening.naam} - {trainingset}")
+    
 def start_menu():
     while True:
         toon_menu()
@@ -34,5 +81,7 @@ def start_menu():
             break
         elif keuze == "1":
             oefening_toevoegen()
+        elif keuze == "2":
+            set_loggen()
         else:
             print("Ongeldige keuze, probeer opnieuw.")
