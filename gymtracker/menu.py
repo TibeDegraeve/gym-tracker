@@ -30,6 +30,10 @@ def oefening_toevoegen():
         print("De naam mag niet leeg zijn.")
         return
 
+    if naam.isdigit():
+        print("De naam mag niet enkel uit cijfers bestaan.")
+        return
+
     if zoek_oefening(naam) is not None:
         print(f"{naam} bestaat al.")
         return
@@ -61,18 +65,34 @@ def kies_oefening():
     return oefeningen[keuze - 1]
 
 
+def vraag_gewicht_en_reps():
+    """Vraagt gewicht en reps, geeft None terug bij foute invoer."""
+    try:
+        gewicht = float(input("Gewicht (kg): ").replace(",", "."))
+        reps = int(input("Aantal reps: "))
+    except ValueError:
+        print("Gewicht en reps moeten getallen zijn.")
+        return None
+
+    if not 0 <= gewicht <= 1000:
+        print("Het gewicht moet tussen 0 en 1000 kg liggen.")
+        return None
+    if not 1 <= reps <= 1000:
+        print("Het aantal reps moet tussen 1 en 1000 liggen.")
+        return None
+    return gewicht, reps
+
+
 def set_loggen():
     """Vraagt gewicht en reps en slaat de set op met de datum van vandaag."""
     oefening = kies_oefening()
     if oefening is None:
         return
 
-    try:
-        gewicht = float(input("Gewicht (kg): ").replace(",", "."))
-        reps = int(input("Aantal reps: "))
-    except ValueError:
-        print("Gewicht en reps moeten getallen zijn.")
+    invoer = vraag_gewicht_en_reps()
+    if invoer is None:
         return
+    gewicht, reps = invoer
 
     trainingset = Trainingset(oefening.id, date.today().isoformat(), gewicht, reps)
     voeg_set_toe(trainingset)
@@ -128,12 +148,10 @@ def set_aanpassen():
     if trainingset is None:
         return
 
-    try:
-        gewicht = float(input("Nieuw gewicht (kg): ").replace(",", "."))
-        reps = int(input("Nieuw aantal reps: "))
-    except ValueError:
-        print("Gewicht en reps moeten getallen zijn.")
+    invoer = vraag_gewicht_en_reps()
+    if invoer is None:
         return
+    gewicht, reps = invoer
 
     trainingset.gewicht = gewicht
     trainingset.reps = reps

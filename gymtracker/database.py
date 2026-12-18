@@ -75,7 +75,7 @@ def zoek_oefening(naam):
     conn = get_connection()
     try:
         rij = conn.execute(
-            "SELECT id, naam, spiergroep FROM oefeningen WHERE naam = ?",
+            "SELECT id, naam, spiergroep FROM oefeningen WHERE LOWER(naam) = LOWER(?)",
             (naam,),
         ).fetchone()
     finally:
